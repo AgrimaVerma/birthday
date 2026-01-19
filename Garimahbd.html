@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Garima Birthday Surprise</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{overflow:hidden;font-family:monospace;}
+div.page{width:100%;height:100%;position:absolute;top:0;left:0;display:none;overflow:hidden;}
+
+/* ---------- DOODLES ---------- */
+.doodle{position:absolute;pointer-events:none;transition:all 2s linear;}
+.circle{border-radius:50%;}
+.heart{border-radius:50%;}
+.bow{border-radius:5px;}
+
+/* ---------- PAGE 1 ---------- */
+#page1{background:#f7b7c9;display:block;}
+.centerBox{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+button{padding:16px 40px;font-size:28px;border-radius:40px;border:none;cursor:pointer;background:white;color:#f06292;transition:0.3s;}
+button:hover{background:#f06292;color:white;box-shadow:0 0 25px rgba(255,255,255,0.7);}
+
+/* ---------- PAGE 2 ---------- */
+#page2{background:black;color:white;}
+.optionsBox{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.option{display:block;margin:15px auto;padding:16px 40px;font-size:28px;border-radius:30px;background:#ff77aa;color:white;cursor:pointer;transition:0.3s;}
+.option:hover{background:#ff2f78;box-shadow:0 0 20px #ff2f78;}
+#msg{color:#ff77aa;font-size:26px;margin-bottom:20px;display:none;text-align:center;position:relative;animation:slideDown 0.5s ease forwards;}
+@keyframes slideDown{0%{top:-50px;opacity:0}100%{top:0px;opacity:1}}
+
+/* ---------- PAGE 3 (HACKER/CODE) ---------- */
+#page3{background:black;color:#ff77aa;font-family:'Playfair Display', serif;}
+#typeText{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);width:80%;text-align:center;font-size:26px;line-height:1.6;white-space:pre-line;}
+#finalTextCode{position:absolute;top:60%;left:50%;transform:translate(-50%,-50%);font-size:36px;text-align:center;text-shadow:0 0 25px #ff77aa;display:none;}
+
+/* ---------- PAGE 4 (PINK HEARTS + I LOVE YOU) ---------- */
+#page4{background:black;display:none;overflow:hidden;}
+.heartDrop{
+  position:absolute;
+  width:25px;
+  height:25px;
+  background:#ff77aa;
+  transform:rotate(-45deg);
+}
+.heartDrop::before,
+.heartDrop::after{
+  content:"";
+  position:absolute;
+  width:25px;
+  height:25px;
+  background:#ff77aa;
+  border-radius:50%;
+}
+.heartDrop::before{
+  top:-12.5px;
+  left:0;
+}
+.heartDrop::after{
+  left:12.5px;
+  top:0;
+}
+#loveText{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  font-size:48px;color:#ff77aa;
+  text-shadow:0 0 25px #ff77aa;
+  font-family:'Playfair Display', serif;
+}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div id="page1" class="page"></div>
+<div class="centerBox">
+    <button onclick="gotoOptions()">Click Here!</button>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" class="page">
+  <div class="optionsBox">
+    <div id="msg">⚠️ nono… click Happiest Birthday!!! ⚠️</div>
+    <div class="option" onclick="wrongChoice()">Happy Birthday</div>
+    <div class="option" onclick="gotoHacker()">Happiest Birthday</div>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div id="page3" class="page">
+  <canvas id="matrix"></canvas>
+  <div id="typeText"></div>
+  <div id="finalTextCode">HAPPY BIRTHDAY GARIMA!!!</div>
+</div>
+
+<!-- PAGE 4 -->
+<div id="page4" class="page">
+  <div id="loveText">I LOVE YOU</div>
+</div>
+
+<script>
+/* ---------- CREATE AESTHETIC DOODLES ---------- */
+function createDoodles(container){
+    const types=["circle","heart","bow"];
+    for(let i=0;i<40;i++){
+        let d=document.createElement("div");
+        const type=types[Math.floor(Math.random()*types.length)];
+        d.classList.add("doodle", type);
+        d.style.width=(15+Math.random()*25)+"px";
+        d.style.height=(15+Math.random()*25)+"px";
+        d.style.left=Math.random()*100+"%";
+        d.style.top=Math.random()*100+"%";
+        d.style.opacity=(0.4+Math.random()*0.5);
+        d.style.background=Math.random()>0.5?"#ff77aa":"#fff";
+        container.appendChild(d);
+        animateDoodle(d);
+    }
+}
+function animateDoodle(d){
+    let x=Math.random()*20-10;
+    let y=Math.random()*15-7;
+    setInterval(()=>{
+        d.style.transform=`translate(${x}px, ${y}px)`;
+    }, 2000);
+}
+
+/* ---------- DOODLES ON PAGE1 & PAGE2 ONLY ---------- */
+createDoodles(document.getElementById("page1"));
+createDoodles(document.getElementById("page2"));
+
+/* ---------- FLOW ---------- */
+function gotoOptions(){
+    document.getElementById("page1").style.display="none";
+    document.getElementById("page2").style.display="block";
+}
+
+/* ---------- WARNING MESSAGE ---------- */
+function wrongChoice(){
+    const msg=document.getElementById("msg");
+    msg.style.display="block";
+    setTimeout(()=>{ msg.style.display="none"; },2000);
+}
+
+/* ---------- GO TO HACKER ---------- */
+function gotoHacker(){
+    document.getElementById("page2").style.display="none";
+    document.getElementById("page3").style.display="block";
+    startHackerAndTyping();
+}
+
+/* ---------- HACKER MATRIX ---------- */
+function startHackerAndTyping(){
+    const canvas=document.getElementById("matrix");
+    const ctx=canvas.getContext("2d");
+    canvas.width=window.innerWidth;
+    canvas.height=window.innerHeight;
+    const letters="HAPPYBIRTHDAYGARIMA0123456789";
+    const fontSize=16;
+    const columns=Math.floor(canvas.width/fontSize);
+    const drops=Array(columns).fill(1);
+
+    setInterval(()=>{
+        ctx.fillStyle="rgba(0,0,0,0.08)";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle="#ff77aa";
+        ctx.font=fontSize+"px monospace";
+        for(let i=0;i<drops.length;i++){
+            const text=letters[Math.floor(Math.random()*letters.length)];
+            ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+            if(drops[i]*fontSize>canvas.height && Math.random()>0.95) drops[i]=0;
+            drops[i]++;
+        }
+    },50);
+
+    typeGarimaMessage();
+}
+
+/* ---------- TYPING GARIMA MESSAGE ---------- */
+const garimaLines=[
+    "Dear Garima,",
+    "You light up every moment,",
+    "Your presence feels like magic,",
+    "This day is all about you."
+];
+let li=0,ci=0;
+function typeGarimaMessage(){
+    const el=document.getElementById("typeText");
+    const finalCodeText=document.getElementById("finalTextCode");
+    if(li<garimaLines.length){
+        if(ci<garimaLines[li].length){
+            el.textContent+=garimaLines[li][ci++];
+            setTimeout(typeGarimaMessage,80);
+        } else {
+            el.textContent+="\n";
+            li++; ci=0;
+            setTimeout(typeGarimaMessage,600);
+        }
+    } else {
+        finalCodeText.style.display="block";
+        setTimeout(showLovePage,1500);
+    }
+}
+
+/* ---------- PAGE 4: PINK HEARTS + I LOVE YOU ---------- */
+function showLovePage(){
+    document.getElementById("page3").style.display="none";
+    const page4=document.getElementById("page4");
+    page4.style.display="block";
+
+    // spawn hearts across entire background
+    setInterval(spawnHeart, 80);
+}
+function spawnHeart(){
+    const h=document.createElement("div");
+    h.className="heartDrop";
+    h.style.left = Math.random()*100 + "vw";
+    h.style.top = Math.random()*100 + "vh";
+    document.getElementById("page4").appendChild(h);
+}
+</script>
+</body>
+</html>
